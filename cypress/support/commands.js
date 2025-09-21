@@ -30,7 +30,7 @@
 Cypress.Commands.add("addOffer", (offer, headers = {}) => {
     return cy.request({
         method: 'POST',
-        url: `${Cypress.config('baseUrl')}/offer`,
+        url: `${Cypress.config('baseUrl')}/api/v1/offer`,
         body: offer,
         headers: { 'Content-Type': 'application/json', ...headers },
         failOnStatusCode: false
@@ -41,9 +41,9 @@ Cypress.Commands.add("addOffer", (offer, headers = {}) => {
 Cypress.Commands.add("applyOffer", (cartValue, userId, restaurantId, headers = {}) => {
     return cy.request({
         method: 'POST',
-        url: `${Cypress.config('baseUrl')}/cart/apply_offer`,
+        url: `${Cypress.config('baseUrl')}/api/v1/cart/apply_offer`,
         body: { cart_value: cartValue, user_id: userId, restaurant_id: restaurantId },
-        headers,
+        headers: { 'Content-Type': 'application/json', ...headers },
         failOnStatusCode: false
     });
 });
@@ -52,8 +52,8 @@ Cypress.Commands.add("applyOffer", (cartValue, userId, restaurantId, headers = {
 Cypress.Commands.add('getUserSegment', (userId, headers = {}) => {
     return cy.request({
         method: 'GET',
-        url: `${Cypress.config('baseUrl')}/user_segment?user_id=${userId}`,
-        headers,
+        url: `${Cypress.config('baseUrl')}/api/v1/user_segment?user_id=${userId}`,
+        headers: { 'accept': 'application/json', ...headers },
         failOnStatusCode: false
     });
 });

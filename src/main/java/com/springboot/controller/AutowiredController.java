@@ -1,12 +1,7 @@
 package com.springboot.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.springboot.service.Dog;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.*;
-
-import com.springboot.service.Animal;
 
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -23,6 +18,22 @@ public class AutowiredController {
 	@PostMapping(path = "/api/v1/offer")
 	public ApiResponse postOperation(@RequestBody OfferRequest offerRequest) {
 		System.out.println("ABCD----->" + offerRequest);
+		
+		// Validate offer type
+		if (!offerRequest.getOffer_type().equals("FLATX") && !offerRequest.getOffer_type().equals("FLATPERCENT")) {
+			throw new IllegalArgumentException("Invalid offer type");
+		}
+		
+		// Validate offer value
+		if (offerRequest.getOffer_value() <= 0) {
+			throw new IllegalArgumentException("Offer value must be positive");
+		}
+		
+		// Validate percentage offer value
+		if (offerRequest.getOffer_type().equals("FLATPERCENT") && offerRequest.getOffer_value() >= 100) {
+			throw new IllegalArgumentException("Percentage discount cannot be 100% or more");
+		}
+		
 		allOffers.add(offerRequest);
 		return new ApiResponse("success");
 	}
@@ -30,6 +41,12 @@ public class AutowiredController {
 	@PostMapping(path = "/api/v1/cart/apply_offer")
 	public ApplyOfferResponse applyOffer(@RequestBody ApplyOfferRequest applyOfferRequest) throws Exception {
 		System.out.println(applyOfferRequest);
+		
+		// Validate cart value
+		if (applyOfferRequest.getCart_value() < 0) {
+			throw new IllegalArgumentException("Cart value cannot be negative");
+		}
+		
 		int cartVal = applyOfferRequest.getCart_value();
 		SegmentResponse segmentResponse = getSegmentResponse(applyOfferRequest.getUser_id());
 		Optional<OfferRequest> matchRequest = allOffers.stream()
@@ -44,10 +61,14 @@ public class AutowiredController {
 
 			if (gotOffer.getOffer_type().equals("FLATX")) {
 				cartVal = cartVal - gotOffer.getOffer_value();
-			} else {
+			} else if (gotOffer.getOffer_type().equals("FLATPERCENT")) {
 				cartVal = (int) (cartVal - cartVal * gotOffer.getOffer_value() * (0.01));
 			}
 
+			// Ensure cart value doesn't go negative
+			if (cartVal < 0) {
+				cartVal = 0;
+			}
 		}
 		return new ApplyOfferResponse(cartVal);
 	}
