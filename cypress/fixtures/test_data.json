@@ -409,7 +409,9 @@
                         ]
                     }
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 230
                 }
@@ -444,7 +446,9 @@
                         }
                     }
                 ],
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 450
                 }
@@ -467,7 +471,9 @@
                         ]
                     }
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 50000
                 }
@@ -502,7 +508,9 @@
                         }
                     }
                 ],
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 190
                 }
@@ -525,7 +533,9 @@
                         ]
                     }
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 190
                 }
@@ -548,7 +558,9 @@
                         ]
                     }
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 180
                 }
@@ -583,7 +595,9 @@
                         }
                     }
                 ],
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBodyPattern": "lessThan 200"
             },
             {
@@ -616,7 +630,9 @@
                         }
                     }
                 ],
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 100
                 }
@@ -639,7 +655,9 @@
                         ]
                     }
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 190
                 }
@@ -693,7 +711,9 @@
                     "user_id": 3,
                     "restaurant_id": null
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 200
                 }
@@ -716,7 +736,9 @@
                         ]
                     }
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 200
                 }
@@ -728,7 +750,9 @@
                     "cart_value": 200,
                     "user_id": 1
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "TC16",
@@ -738,13 +762,17 @@
                     "user_id": 999,
                     "restaurant_id": 116
                 },
-                "expectedStatus": [404]
+                "expectedStatus": [
+                    404
+                ]
             },
             {
                 "id": "TC31",
                 "description": "Missing payload",
                 "payload": {},
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "TC32",
@@ -753,7 +781,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "TC33",
@@ -762,7 +792,9 @@
                     "cart_value": 200,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "TC34",
@@ -771,7 +803,9 @@
                     "cart_value": 200,
                     "user_id": 1
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "TC36",
@@ -781,7 +815,9 @@
                     "user_id": "abc",
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "TC37",
@@ -791,7 +827,9 @@
                     "user_id": 1,
                     "restaurant_id": "abc"
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "TC38",
@@ -801,7 +839,9 @@
                     "user_id": 999,
                     "restaurant_id": null
                 },
-                "expectedStatus": [404]
+                "expectedStatus": [
+                    404
+                ]
             },
             {
                 "id": "TC39",
@@ -811,7 +851,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 200
                 }
@@ -820,7 +862,9 @@
                 "id": "TC51",
                 "description": "Invalid JSON format",
                 "payloadRaw": "{ \"cart_value\": 200, \"user_id\": 1, \"restaurant_id\": 1",
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "TC52",
@@ -843,7 +887,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "TC54",
@@ -877,7 +923,9 @@
                         "expiry": "2023-01-01"
                     }
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 200
                 }
@@ -886,7 +934,9 @@
                 "id": "TC58",
                 "description": "Partial payload via query params",
                 "requestQuery": "cart_value=200&user_id=1",
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             }
         ],
         "edge": [
@@ -908,7 +958,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 0
                 }
@@ -931,7 +983,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 0
                 }
@@ -944,7 +998,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "TC44",
@@ -954,7 +1010,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "TC45",
@@ -1014,7 +1072,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [200],
+                "expectedStatus": [
+                    200
+                ],
                 "expectedBody": {
                     "cart_value": 200
                 }
@@ -1037,7 +1097,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "AP06a",
@@ -1057,7 +1119,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "AP06b",
@@ -1079,7 +1143,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "AP07",
@@ -1099,7 +1165,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "AP15",
@@ -1119,7 +1187,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "AP16",
@@ -1139,7 +1209,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "CV01",
@@ -1176,7 +1248,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "CV04",
@@ -1186,7 +1260,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [400]
+                "expectedStatus": [
+                    400
+                ]
             },
             {
                 "id": "CV05",
@@ -1245,7 +1321,9 @@
                     "user_id": 1,
                     "restaurant_id": null
                 },
-                "expectedStatus": [0]
+                "expectedStatus": [
+                    0
+                ]
             },
             {
                 "id": "TC47",

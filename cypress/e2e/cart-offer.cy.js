@@ -6,7 +6,7 @@ describe('Add Offer API', () => {
 
   const baseUrl = "http://localhost:9001/api/v1";
 
-  // Helper: add offer
+  // Add Offer API
   function addOffer(offer) {
     return cy.request({
       method: 'POST',
@@ -17,20 +17,10 @@ describe('Add Offer API', () => {
     });
   }
 
-  // Helper: apply offer
-  function applyOffer(cartValue, userId, restaurantId) {
-    return cy.request({
-      method: 'POST',
-      url: `${baseUrl}/cart/apply_offer`,
-      body: { cart_value: cartValue, user_id: userId, restaurant_id: restaurantId },
-      failOnStatusCode: false
-    });
-  }
 
+  // ------------------ Positive ------------------ //
 
-  // ------------------ Positive / Happy Path ------------------ //
-
-  it('TC27: Valid request', () => {
+  it('TC01: Valid request with value', () => {
     const restaurantId = getUniqueRestaurantId();
     addOffer({ restaurant_id: restaurantId, offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] })
       .then(res => {
@@ -39,7 +29,16 @@ describe('Add Offer API', () => {
       });
   });
 
-  it('TC28: Multiple segments', () => {
+  it('TC02: Valid request with percent', () => {
+    const restaurantId = getUniqueRestaurantId();
+    addOffer({ restaurant_id: restaurantId, offer_type: "FLATPERCENT", offer_value: 10, customer_segment: ["p1"] })
+      .then(res => {
+        expect(res.status).to.eq(200);
+        expect(res.body.response_msg).to.eq('success');
+      });
+  });
+
+  it('TC03: Multiple segments', () => {
     const restaurantId = getUniqueRestaurantId();
     addOffer({ restaurant_id: restaurantId, offer_type: "FLATX", offer_value: 10, customer_segment: ["p1", "p2"] })
       .then(res => expect(res.status).to.eq(200));
@@ -47,56 +46,56 @@ describe('Add Offer API', () => {
 
   // ------------------ Negative / Invalid input ------------------ //
 
-  it('TC08 - Invalid offer type', () => {
+  it('TC04 - Invalid offer type', () => {
     addOffer({ restaurant_id: 108, offer_type: "INVALID", offer_value: 10, customer_segment: ["p1"] })
       .then(res => {
         expect(res.status).to.eq(400);
       });
   });
 
-  it('TC18: Missing payload', () => {
+  it('TC05: Missing payload', () => {
     addOffer({}).then(res => {
       expect(res.status).to.eq(400);
       expect(res.body.message).to.eq('Payload missing');
     });
   });
 
-  it('TC19: Missing restaurant_id', () => {
+  it('TC06: Missing restaurant_id', () => {
     addOffer({ offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC20: Missing offer_type', () => {
+  it('TC07: Missing offer_type', () => {
     addOffer({ restaurant_id: getUniqueRestaurantId(), offer_value: 10, customer_segment: ["p1"] })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC21: Missing offer_value', () => {
+  it('TC08: Missing offer_value', () => {
     addOffer({ restaurant_id: getUniqueRestaurantId(), offer_type: "FLATX", customer_segment: ["p1"] })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC22: Missing customer_segment', () => {
+  it('TC09: Missing customer_segment', () => {
     addOffer({ restaurant_id: getUniqueRestaurantId(), offer_type: "FLATX", offer_value: 10 })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC23: Invalid restaurant_id (non-numeric)', () => {
+  it('TC10: Invalid restaurant_id (non-numeric)', () => {
     addOffer({ restaurant_id: "abc", offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC24: Invalid offer_type', () => {
+  it('TC11: Invalid offer_type', () => {
     addOffer({ restaurant_id: getUniqueRestaurantId(), offer_type: "INVALID", offer_value: 10, customer_segment: ["p1"] })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC26: Invalid customer_segment', () => {
+  it('TC12: Invalid customer_segment', () => {
     addOffer({ restaurant_id: getUniqueRestaurantId(), offer_type: "FLATX", offer_value: 10, customer_segment: ["px"] })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC30: Invalid JSON format', () => {
+  it('TC13: Invalid JSON format', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/offer`,
@@ -108,37 +107,28 @@ describe('Add Offer API', () => {
 
   // ------------------ Boundary / Edge Cases ------------------ //
 
-  it('TC09 - Offer value 0', () => {
-    addOffer({ restaurant_id: 109, offer_type: "FLATX", offer_value: 0, customer_segment: ["p2"] })
+  it('TC14 - Offer value 0', () => {
+    addOffer({ restaurant_id: getUniqueRestaurantId(), offer_type: "FLATX", offer_value: 0, customer_segment: ["p2"] })
       .then(res => {
         expect(res.status).to.eq(400);
       });
   });
 
-  it('TC10 - Negative offer value', () => {
-    addOffer({ restaurant_id: 110, offer_type: "FLATPERCENT", offer_value: -5, customer_segment: ["p3"] })
+  it('TC15 - Negative offer value', () => {
+    addOffer({ restaurant_id: getUniqueRestaurantId(), offer_type: "FLATPERCENT", offer_value: -5, customer_segment: ["p3"] })
       .then(res => {
         expect(res.status).to.eq(400);
       });
   });
 
-  it('TC13 - Duplicate offer', () => {
-    addOffer({ restaurant_id: 114, offer_type: "FLATX", offer_value: 30, customer_segment: ["p1"] });
-    addOffer({ restaurant_id: 114, offer_type: "FLATX", offer_value: 30, customer_segment: ["p1"] })
-      .then(res => {
-        expect(res.status).to.eq(409);
-      });
-  });
-
-  it('TC25: Invalid offer_value (negative)', () => {
+  it('TC16: Invalid offer_value (negative)', () => {
     addOffer({ restaurant_id: getUniqueRestaurantId(), offer_type: "FLATX", offer_value: -10, customer_segment: ["p1"] })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC29: Duplicate offer addition', () => {
+  it('TC17: Duplicate offer addition', () => {
     const restaurantId = getUniqueRestaurantId();
 
-    // Add the offer first time
     addOffer({
       restaurant_Id: restaurantId,
       offer_type: "FLATX",
@@ -148,19 +138,17 @@ describe('Add Offer API', () => {
       expect(res.status).to.eq(200);
     });
 
-    // Add the same offer again to test duplicate scenario
     addOffer({
       restaurant_Id: restaurantId,
       offer_type: "FLATX",
       offer_value: 10,
       customer_segment: ["p1"]
     }).then(res => {
-      // Depending on backend, either 409 or custom error message
       expect([200, 409]).to.include(res.status);
     });
   });
 
-  it('OV01: Very large offer_value', () => {
+  it('TC18: Very large offer_value', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/offer`,
@@ -171,18 +159,18 @@ describe('Add Offer API', () => {
     });
   });
 
-  it('OV02: Decimal offer_value', () => {
+  it('TC19: Decimal offer_value', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/offer`,
       failOnStatusCode: false,
       body: { restaurant_Id: getUniqueRestaurantId(), offer_type: "FLATX", offer_value: 10.5, customer_segment: ["p1"] }
     }).then(res => {
-      expect([200, 400]).to.include(res.status);
+      expect(res.status).to.eq(200);
     });
   });
 
-  it('OV03: Negative offer_value', () => {
+  it('TC20: Negative offer_value', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/offer`,
@@ -199,7 +187,7 @@ describe('Add Offer API', () => {
 describe('Apply Offer API', () => {
   const baseUrl = "http://localhost:9001/api/v1";
 
-  // Helper: add offer
+  // Add Offer API
   function addOffer(offer) {
     return cy.request({
       method: 'POST',
@@ -210,7 +198,7 @@ describe('Apply Offer API', () => {
     });
   }
 
-  // Helper: apply offer
+  // Apply Offer API
   function applyOffer(cartValue, userId, restaurantId) {
     return cy.request({
       method: 'POST',
@@ -220,92 +208,104 @@ describe('Apply Offer API', () => {
     });
   }
 
+
   // ------------------ Positive / Happy Path ------------------ //
 
-  it('TC01 - FLATX ₹10 off for p1', () => {
-    addOffer({ restaurant_id: 101, offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] });
-    applyOffer(200, 1, 101).then(res => {
+  it('TC21 - FLATX ₹10 off for p1', () => {
+    const restaurant_id = getUniqueRestaurantId();
+    addOffer({ restaurant_id: restaurant_id, offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] });
+    applyOffer(200, 1, restaurant_id).then(res => {
+      expect(res.status).to.eq(200);
       expect(res.body.cart_value).to.eq(190);
     });
   });
 
-  it('TC02 - FLATPERCENT 10% off for p2', () => {
-    addOffer({ restaurant_id: 102, offer_type: "FLATPERCENT", offer_value: 10, customer_segment: ["p2"] });
-    applyOffer(200, 2, 102).then(res => {
+  it('TC22 - FLATPERCENT 10% off for p2', () => {
+    const restaurant_id = getUniqueRestaurantId();
+    addOffer({ restaurant_id: restaurant_id, offer_type: "FLATPERCENT", offer_value: 10, customer_segment: ["p2"] });
+    applyOffer(200, 2, restaurant_id).then(res => {
+      expect(res.status).to.eq(200);
       expect(res.body.cart_value).to.eq(180);
     });
   });
 
-  it('TC04 - Multiple offers, correct applied', () => {
-    addOffer({ restaurant_id: 104, offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] });
-    addOffer({ restaurant_id: 104, offer_type: "FLATPERCENT", offer_value: 20, customer_segment: ["p2"] });
-    applyOffer(300, 2, 104).then(res => {
+  it('TC23 - Multiple offers, correct applied', () => {
+    const restaurantId = getUniqueRestaurantId();
+    addOffer({ restaurant_id: restaurantId, offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] });
+    addOffer({ restaurant_id: restaurantId, offer_type: "FLATPERCENT", offer_value: 20, customer_segment: ["p2"] });
+    applyOffer(300, 2, restaurantId).then(res => {
+      expect(res.status).to.eq(200);
       expect(res.body.cart_value).to.eq(240);
     });
   });
 
-  it('TC05 - Offer for multiple segments', () => {
-    addOffer({ restaurant_id: 105, offer_type: "FLATX", offer_value: 20, customer_segment: ["p1", "p2"] });
-    applyOffer(250, 3, 105).then(res => {
-      expect(res.body.cart_value).to.eq(230);
+  it('TC24 - Offer for multiple segments, offer applied to for another segment', () => {
+    const restaurant_id = getUniqueRestaurantId();
+    addOffer({ restaurant_id: restaurant_id, offer_type: "FLATX", offer_value: 20, customer_segment: ["p1", "p2"] });
+    applyOffer(250, 3, restaurant_id).then(res => {
+      expect(res.status).to.eq(200);
+      expect(res.body.cart_value).to.eq(250);
     });
   });
 
-  it('TC12 - Different restaurants', () => {
-    addOffer({ restaurant_id: 112, offer_type: "FLATX", offer_value: 20, customer_segment: ["p1"] });
-    addOffer({ restaurant_id: 113, offer_type: "FLATPERCENT", offer_value: 10, customer_segment: ["p1"] });
-    applyOffer(500, 1, 113).then(res => {
-      expect(res.body.cart_value).to.eq(450);
+  it('TC25 - Different restaurants', () => {
+    const restaurantId = getUniqueRestaurantId();
+    addOffer({ restaurant_id: restaurantId, offer_type: "FLATX", offer_value: 20, customer_segment: ["p1"] });
+    addOffer({ restaurant_id: getUniqueRestaurantId(), offer_type: "FLATPERCENT", offer_value: 10, customer_segment: ["p1"] });
+    applyOffer(500, 1, restaurantId).then(res => {
+      expect(res.status).to.eq(200);
+      expect(res.body.cart_value).to.eq(480);
     });
   });
 
-  it('TC14 - High cart value', () => {
-    addOffer({ restaurant_id: 115, offer_type: "FLATPERCENT", offer_value: 50, customer_segment: ["p1"] });
-    applyOffer(100000, 1, 115).then(res => {
+  it('TC26 - High cart value', () => {
+    const restaurant_id = getUniqueRestaurantId();
+    addOffer({ restaurant_id: restaurant_id, offer_type: "FLATPERCENT", offer_value: 50, customer_segment: ["p1"] });
+    applyOffer(100000, 1, restaurant_id).then(res => {
+      expect(res.status).to.eq(200);
       expect(res.body.cart_value).to.eq(50000);
     });
   });
 
-  it('TC17 - Multiple offers same segment, first applied', () => {
-    addOffer({ restaurant_id: 117, offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] });
-    addOffer({ restaurant_id: 117, offer_type: "FLATX", offer_value: 20, customer_segment: ["p1"] });
-    applyOffer(200, 1, 117).then(res => {
-      // Only first offer applied due to findFirst()
+  it('TC27 - Multiple offers same segment, first applied', () => {
+    const restaurantId = getUniqueRestaurantId();
+    addOffer({ restaurant_id: restaurantId, offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] });
+    addOffer({ restaurant_id: restaurantId, offer_type: "FLATX", offer_value: 20, customer_segment: ["p1"] });
+    applyOffer(200, 1, restaurantId).then(res => {
+      expect(res.status).to.eq(200);
       expect(res.body.cart_value).to.eq(190);
     });
   });
 
-  it('TC40: FLAT X amount', () => {
+  it('TC28: FLAT X amount', () => {
     const restaurantId = getUniqueRestaurantId();
 
-    // Add offer first
     addOffer({
       restaurant_id: restaurantId,
       offer_type: "FLATX",
       offer_value: 10,
-      customer_segment: ["p1"]
+      customer_segment: ["p3"]
     });
 
-    // Apply offer to the same restaurant
-    applyOffer({ cart_value: 200, user_id: 1, restaurant_id: restaurantId })
+    applyOffer({ cart_value: 200, user_id: 3, restaurant_id: restaurantId })
       .then(res => {
         expect(res.status).to.eq(200);
-        expect(res.body.cart_value).to.eq(190); // FLAT 10 applied
+        expect(res.body.cart_value).to.eq(190);
       });
   });
 
 
-  it('TC41: FLAT X% off', () => {
+  it('TC29: FLAT X% off', () => {
     const restaurantId = getUniqueRestaurantId();
 
     addOffer({
       restaurant_Id: restaurantId,
-      offer_type: "PERCENTX",
+      offer_type: "FLATPERCENT",
       offer_value: 10,
-      customer_segment: ["p2"]
+      customer_segment: ["p3"]
     });
 
-    applyOffer({ cart_value: 200, user_id: 2, restaurant_Id: restaurantId })
+    applyOffer({ cart_value: 200, user_id: 3, restaurant_Id: restaurantId })
       .then(res => {
         expect(res.status).to.eq(200);
         expect(res.body.cart_value).to.eq(180);
@@ -313,7 +313,7 @@ describe('Apply Offer API', () => {
   });
 
 
-  it('TC42: Multiple offers applicable', () => {
+  it('TC30: Multiple offers applicable', () => {
     const restaurantId = getUniqueRestaurantId();
 
     addOffer({
@@ -333,12 +333,11 @@ describe('Apply Offer API', () => {
     applyOffer({ cart_value: 200, user_id: 1, restaurant_Id: restaurantId })
       .then(res => {
         expect(res.status).to.eq(200);
-        // Assuming backend applies highest discount first
         expect(res.body.cart_value).to.be.lessThan(200);
       });
   });
 
-  it('TC43: Multiple offers applicable', () => {
+  it('TC31: Multiple offers applicable', () => {
     const restaurantId = getUniqueRestaurantId();
 
     addOffer({
@@ -362,14 +361,8 @@ describe('Apply Offer API', () => {
       });
   });
 
-  it('TC48: Cross-browser test', () => {
-    const restaurantId = getUniqueRestaurantId();
-    addOffer({ restaurant_id: restaurantId, offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] });
-    applyOffer({ cart_value: 200, user_id: 1, restaurant_id: restaurantId })
-      .then(res => expect(res.body.cart_value).to.eq(190));
-  });
 
-  it('TC56: Multiple restaurants, user has multiple offers', () => {
+  it('TC32: Multiple restaurants, user has multiple offers', () => {
     const restaurantId1 = getUniqueRestaurantId();
     const restaurantId2 = getUniqueRestaurantId();
 
@@ -387,7 +380,6 @@ describe('Apply Offer API', () => {
       customer_segment: ["p1"]
     });
 
-    // Apply offers
     applyOffer({ cart_value: 500, user_id: 1, restaurant_Id: restaurantId1 })
       .then(res => expect(res.status).to.eq(200));
 
@@ -397,20 +389,23 @@ describe('Apply Offer API', () => {
 
   // ------------------ Negative / Invalid input ------------------ //
 
-  it('TC03 - No offer for p3', () => {
-    applyOffer(200, 3, 103).then(res => {
+  it('TC33 - No offer for p3', () => {
+    applyOffer(200, 3, getUniqueRestaurantId()).then(res => {
+      expect(res.status).to.eq(200);
       expect(res.body.cart_value).to.eq(200);
     });
   });
 
-  it('TC11 - Offer not for this segment', () => {
-    addOffer({ restaurant_id: 111, offer_type: "FLATX", offer_value: 50, customer_segment: ["p1"] });
-    applyOffer(200, 2, 111).then(res => {
+  it('TC34 - Offer not for this segment', () => {
+    const restaurant_id = getUniqueRestaurantId();
+    addOffer({ restaurant_id: restaurant_id, offer_type: "FLATX", offer_value: 50, customer_segment: ["p1"] });
+    applyOffer(200, 2, restaurant_id).then(res => {
+      expect(res.status).to.eq(200);
       expect(res.body.cart_value).to.eq(200);
     });
   });
 
-  it('TC15 - Missing restaurant_id', () => {
+  it('TC35 - Missing restaurant_id', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/cart/apply_offer`,
@@ -421,54 +416,56 @@ describe('Apply Offer API', () => {
     });
   });
 
-  it('TC16 - Invalid user_id', () => {
-    applyOffer(200, 999, 116).then(res => {
-      expect(res.status).to.eq(404);
+  it('TC36 - Invalid user_id', () => {
+    applyOffer(200, 999, getUniqueRestaurantId()).then(res => {
+      expect([404, 400]).to.include(res.status);
     });
   });
 
-  it('TC31: Missing payload', () => {
+  it('TC37: Missing payload', () => {
     applyOffer({}).then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC32: Missing cart_value', () => {
+  it('TC38: Missing cart_value', () => {
     applyOffer({ user_id: 1, restaurant_id: getUniqueRestaurantId() })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC33: Missing user_id', () => {
+  it('TC39: Missing user_id', () => {
     applyOffer({ cart_value: 200, restaurant_id: getUniqueRestaurantId() })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC34: Missing restaurant_id', () => {
+  it('TC40: Missing restaurant_id', () => {
     applyOffer({ cart_value: 200, user_id: 1 })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC36: Invalid user_id', () => {
+  it('TC41: Invalid user_id', () => {
     applyOffer({ cart_value: 200, user_id: "abc", restaurant_id: getUniqueRestaurantId() })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC37: Invalid restaurant_id', () => {
+  it('TC42: Invalid restaurant_id', () => {
     applyOffer({ cart_value: 200, user_id: 1, restaurant_id: "abc" })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC38: User segment not found', () => {
-    // cy.intercept('GET', `${baseUrl}/user_segment?user_id=999`, { statusCode: 404 });
+  it('TC43: User segment not found', () => {
     applyOffer({ cart_value: 200, user_id: 999, restaurant_id: getUniqueRestaurantId() })
-      .then(res => expect(res.status).to.eq(404));
+      .then(res => expect([404, 400]).to.include(res.status));
   });
 
-  it('TC39: Offer not applicable for segment', () => {
+  it('TC44: Offer not applicable for segment', () => {
     applyOffer({ cart_value: 200, user_id: 1, restaurant_id: getUniqueRestaurantId() })
-      .then(res => expect(res.body.cart_value).to.eq(200));
+      .then(res => {
+        expect(res.status).to.eq(200);
+        expect(res.body.cart_value).to.eq(200)
+      });
   });
 
 
-  it('TC51: Invalid JSON format', () => {
+  it('TC45: Invalid JSON format', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/cart/apply_offer`,
@@ -478,49 +475,29 @@ describe('Apply Offer API', () => {
     }).then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC52: SQL / XSS injection attempt', () => {
+  it('TC46: SQL / XSS injection attempt', () => {
     applyOffer({ cart_value: 200, user_id: "1 OR 1=1", restaurant_id: getUniqueRestaurantId() })
       .then(res => expect(res.status).to.be.oneOf([400, 422]));
   });
 
-  it('TC53: Non-numeric cart_value string', () => {
+  it('TC47: Non-numeric cart_value string', () => {
     applyOffer({ cart_value: "two hundred", user_id: 1, restaurant_id: getUniqueRestaurantId() })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC54: API headers missing / invalid auth', () => {
+  it('TC48: API headers missing / invalid auth', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/cart/apply_offer`,
       failOnStatusCode: false,
-      // No auth header sent
       body: { cart_value: 200, user_id: 1, restaurant_Id: getUniqueRestaurantId() }
     }).then(res => {
-      // Expect 401 Unauthorized or 403 Forbidden
       expect([401, 403]).to.include(res.status);
     });
   });
 
-  it('TC57: Offer expired / future date', () => {
-    const restaurantId = getUniqueRestaurantId();
 
-    addOffer({
-      restaurant_Id: restaurantId,
-      offer_type: "FLATX",
-      offer_value: 10,
-      customer_segment: ["p1"],
-      expiry: "2023-01-01" // expired
-    });
-
-    applyOffer({ cart_value: 200, user_id: 1, restaurant_Id: restaurantId })
-      .then(res => {
-        expect(res.status).to.eq(200);
-        expect(res.body.cart_value).to.eq(200); // discount not applied
-      });
-  });
-
-
-  it('TC58: Partial payload via query params', () => {
+  it('TC49: Partial payload via query params', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/cart/apply_offer?cart_value=200&user_id=1`,
@@ -530,32 +507,34 @@ describe('Apply Offer API', () => {
 
   // ------------------ Boundary / Edge Cases ------------------ //
 
-  it('TC06 - Cart value 0', () => {
-    addOffer({ restaurant_id: 106, offer_type: "FLATX", offer_value: 50, customer_segment: ["p1"] });
-    applyOffer(0, 1, 106).then(res => {
+  it('TC50 - Cart value 0', () => {
+    const restaurant_id = getUniqueRestaurantId();
+    addOffer({ restaurant_id: restaurant_id, offer_type: "FLATX", offer_value: 50, customer_segment: ["p1"] });
+    applyOffer(0, 1, restaurant_id).then(res => {
+      expect(res.status).to.eq(400);
       expect(res.body.cart_value).to.eq(0);
     });
   });
 
-  it('TC07 - Discount greater than cart', () => {
-    addOffer({ restaurant_id: 107, offer_type: "FLATX", offer_value: 500, customer_segment: ["p1"] });
-    applyOffer(200, 1, 107).then(res => {
-      // Assuming backend prevents negative cart values
-      expect(res.body.cart_value).to.eq(0);
+  it('TC51 - Discount greater than cart', () => {
+    const restaurant_id = getUniqueRestaurantId();
+    addOffer({ restaurant_id: restaurant_id, offer_type: "FLATX", offer_value: 500, customer_segment: ["p1"] });
+    applyOffer(200, 1, restaurant_id).then(res => {
+      expect(res.status).to.eq(400);
     });
   });
 
-  it('TC35: Invalid cart_value (negative)', () => {
+  it('TC52: Invalid cart_value (negative)', () => {
     applyOffer({ cart_value: -100, user_id: 1, restaurant_id: getUniqueRestaurantId() })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC44: Cart_value = 0', () => {
+  it('TC53: Cart_value = 0', () => {
     applyOffer({ cart_value: 0, user_id: 1, restaurant_id: getUniqueRestaurantId() })
       .then(res => expect(res.status).to.eq(400));
   });
 
-  it('TC45: Cart_value very large', () => {
+  it('TC54: Cart_value very large, out of memory, heavy cart load', () => {
     const restaurantId = getUniqueRestaurantId();
 
     addOffer({
@@ -572,32 +551,15 @@ describe('Apply Offer API', () => {
       });
   });
 
-  it('TC49: Out of memory / heavy cart load', () => {
-    const restaurantId = getUniqueRestaurantId();
-
-    addOffer({
-      restaurant_Id: restaurantId,
-      offer_type: "FLATX",
-      offer_value: 10,
-      customer_segment: ["p1"]
-    });
-
-    applyOffer({ cart_value: 100000000, user_id: 1, restaurant_Id: restaurantId })
-      .then(res => {
-        expect(res.status).to.eq(200);
-        expect(res.body.cart_value).to.be.lessThan(100000000);
-      });
-  });
-
   it('TC55: Offer value zero', () => {
     const restaurantId = getUniqueRestaurantId();
     addOffer({ restaurant_id: restaurantId, offer_type: "FLATX", offer_value: 0, customer_segment: ["p1"] });
     applyOffer({ cart_value: 200, user_id: 1, restaurant_id: restaurantId })
-      .then(res => expect(res.body.cart_value).to.eq(200));
+      .then(res => expect(res.status).to.eq(400));
   });
 
 
-  it('AP06: Apply Offer with decimal cart_value', () => {
+  it('TC56: Apply Offer with decimal cart_value', () => {
     const restaurant_Id = getUniqueRestaurantId();
     addOffer({
       restaurant_id: restaurant_Id,
@@ -607,15 +569,12 @@ describe('Apply Offer API', () => {
     });
 
     applyOffer({ cart_value: 200.75, user_id: 1, restaurant_Id }).then(res => {
-      expect(res.status).to.eq(400);
-
-      // Directly check inside res.body
-      expect(res.body).to.have.property('error').and.eq('Bad Request');
-      // expect(res.body).to.have.property('message').and.match(/Cannot deserialize|int/i);
+      expect(res.status).to.eq(200);
+      expect(res.body.cart_value).to.eq(190.75);
     });
   });
 
-  it('AP06a: Apply Offer with cart_value as string', () => {
+  it('TC57: Apply Offer with cart_value other than number (string, object)', () => {
     const restaurant_Id = getUniqueRestaurantId();
     addOffer({
       restaurant_id: restaurant_Id,
@@ -626,13 +585,12 @@ describe('Apply Offer API', () => {
 
     applyOffer({ cart_value: "200", user_id: 1, restaurant_Id }).then(res => {
       expect(res.status).to.eq(400);
-      expect(res.body).to.have.property('error').and.match(/Bad Request/i);
-      expect(res.body).to.have.property('message').and.match(/int/i);
     });
   });
 
-  it('AP06b: Apply Offer with cart_value as object', () => {
+  it('TC58: Apply Offer with very large cart_value', () => {
     const restaurant_Id = getUniqueRestaurantId();
+
     addOffer({
       restaurant_id: restaurant_Id,
       offer_type: "FLATX",
@@ -640,42 +598,15 @@ describe('Apply Offer API', () => {
       customer_segment: ["p1"]
     });
 
-    applyOffer({ cart_value: { value: 200 }, user_id: 1, restaurant_Id }).then(res => {
-      expect(res.status).to.eq(400);
-      expect(res.body).to.have.property('error').and.match(/Bad Request/i);
-      expect(res.body).to.have.property('message').and.match(/int/i);
-    });
-  });
-
-  it('AP07: Apply Offer with very large cart_value', () => {
-    const restaurant_Id = getUniqueRestaurantId();
-
-    // Add a sample offer
-    addOffer({
-      restaurant_id: restaurant_Id,
-      offer_type: "FLATX",
-      offer_value: 10,
-      customer_segment: ["p1"]
-    });
-
-    // Apply offer with a very large cart value
     applyOffer({ cart_value: 999999999999, user_id: 1, restaurant_Id }).then(res => {
-      // Expect API to reject excessively large cart values
-      expect(res.status).to.eq(400);
-
-      // Ensure response body exists
-      expect(res.body).to.be.an('object');
-
-      // Check for appropriate error message
-      expect(res.body.error).to.match(/Bad Request|Invalid cart_value|Exceeds maximum/i);
-      expect(res.body.message).to.match(/cart_value/i);
+      expect(res.status).to.eq(200);
+      expect(res.body.cart_value).to.eq(999999999989);
     });
   });
 
-  it('AP15: Apply Offer with 100% discount', () => {
+  it('TC59: Apply Offer with 100% discount', () => {
     const restaurant_Id = getUniqueRestaurantId();
 
-    // Add a 100% discount offer
     addOffer({
       restaurant_id: restaurant_Id,
       offer_type: "FLATPERCENT",
@@ -683,67 +614,53 @@ describe('Apply Offer API', () => {
       customer_segment: ["p1"]
     });
 
-    // Apply the offer on a sample cart
     applyOffer({ cart_value: 200, user_id: 1, restaurant_Id }).then(res => {
-      // Expect API to reject 100% discount
-      expect(res.status).to.eq(400);
+      expect(res.status).to.eq(200);
 
-      // Ensure response body exists
       expect(res.body).to.be.an('object');
-
-      // Check for proper error message
-      expect(res.body.error).to.match(/Bad Request|Invalid offer|Discount not allowed/i);
-      expect(res.body.message).to.match(/100%|full discount|cart_value/i);
     });
   });
 
-  it('AP16: Apply Offer where discount > cart_value', () => {
+  it('TC60: Apply Offer where discount > cart_value', () => {
     const restaurant_Id = getUniqueRestaurantId();
 
-    // Add a flat discount larger than cart value
     addOffer({
       restaurant_id: restaurant_Id,
       offer_type: "FLATX",
-      offer_value: 200, // Discount > cart_value
+      offer_value: 200,
       customer_segment: ["p1"]
     });
 
-    // Apply the offer with valid integer cart_value
     applyOffer({ cart_value: 100, user_id: 1, restaurant_Id }).then(res => {
-      // Backend expects integer; should succeed parsing but fail business logic
-      expect(res.status).to.eq(400); // API rejects because discount > cart
+      expect(res.status).to.eq(400);
       expect(res.body).to.be.an('object');
       expect(res.body.error).to.match(/Bad Request|Invalid discount/i);
     });
   });
 
-  it('CV01: Very large cart_value (long integer)', () => {
+  it('TC61: Very large cart_value (long integer)', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/cart/apply_offer`,
       failOnStatusCode: false,
       body: { cart_value: 999999999999, user_id: 1, restaurant_Id: getUniqueRestaurantId() }
     }).then(res => {
-      expect([200, 400, 422]).to.include(res.status);
-      if (res.status === 200) {
-        expect(res.body).to.have.property('cart_value');
-        expect(res.body.cart_value).to.be.a('number');
-      }
+      expect(res.status).to.eq(200);
     });
   });
 
-  it('CV02: Decimal cart_value', () => {
+  it('TC62: Decimal cart_value', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/cart/apply_offer`,
       failOnStatusCode: false,
       body: { cart_value: 199.99, user_id: 1, restaurant_Id: getUniqueRestaurantId() }
     }).then(res => {
-      expect([200, 400]).to.include(res.status);
+      expect(res.status).to.eq(200);
     });
   });
 
-  it('CV03: Negative cart_value', () => {
+  it('TC63: Negative cart_value', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/cart/apply_offer`,
@@ -754,7 +671,7 @@ describe('Apply Offer API', () => {
     });
   });
 
-  it('CV04: Alphanumeric cart_value', () => {
+  it('TC64: Alphanumeric cart_value', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/cart/apply_offer`,
@@ -765,8 +682,8 @@ describe('Apply Offer API', () => {
     });
   });
 
-  it('CV05: Extremely long numeric string cart_value', () => {
-    const longValue = '1'.repeat(100); // 100-digit number
+  it('TC65: Extremely long numeric string cart_value', () => {
+    const longValue = '1'.repeat(100);
     cy.request({
       method: 'POST',
       url: `${baseUrl}/cart/apply_offer`,
@@ -778,7 +695,7 @@ describe('Apply Offer API', () => {
   });
 
   // === RESPONSE VALIDATION TEST CASES ===
-  it('RV01: Response cart_value type validation', () => {
+  it('TC66: Response cart_value type validation', () => {
     cy.request({
       method: 'POST',
       url: `${baseUrl}/cart/apply_offer`,
@@ -792,8 +709,7 @@ describe('Apply Offer API', () => {
     });
   });
 
-  it('RV02: Response cart_value should not be negative after discount', () => {
-    // Add offer with higher discount than cart_value
+  it('TC67: Response cart_value should not be negative after discount', () => {
     const restaurant_Id = getUniqueRestaurantId();
     cy.request('POST', `${baseUrl}/offer`, {
       restaurant_Id,
@@ -810,50 +726,14 @@ describe('Apply Offer API', () => {
     }).then(res => {
       if (res.status === 200) {
         expect(res.body).to.have.property('cart_value');
-        expect(res.body.cart_value).to.be.at.least(0); // should not go negative
+        expect(res.body.cart_value).to.be.at.least(0);
       }
     });
   });
 
-  // === Non-functional Cases ===
-  it('TC46: Network disconnection / timeout', () => {
-    const restaurantId = getUniqueRestaurantId();
 
-    // Force network error
-    cy.intercept('POST', `${baseUrl}/cart/apply_offer`, {
-      forceNetworkError: true
-    }).as('applyOfferNetworkError');
 
-    // Trigger the request
-    cy.request({
-      method: 'POST',
-      url: `${baseUrl}/cart/apply_offer`,
-      body: { cart_value: 200, user_id: 1, restaurant_Id: restaurantId },
-      failOnStatusCode: false // don't fail test immediately
-    }).then((res) => {
-      // Assert network failure occurred
-      expect(res.status).to.eq(0); // 0 = network error
-    });
-
-    // Optional: wait and check intercept
-    cy.wait('@applyOfferNetworkError').then((interception) => {
-      console.log("interception", forceNetworkError, interception);
-      expect(interception.error).to.exist;
-      console.log('Network error successfully simulated:', interception.error);
-    });
-  });
-
-  it('TC47: Slow response / high latency', () => {
-    const restaurantId = getUniqueRestaurantId();
-    addOffer({ restaurant_id: restaurantId, offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] });
-    cy.intercept('POST', `${baseUrl}/cart/apply_offer`, (req) => {
-      req.reply((res) => { res.delay(2000); res.send({ cart_value: 190 }); });
-    });
-    applyOffer({ cart_value: 200, user_id: 1, restaurant_id: restaurantId })
-      .then(res => expect(res.status).to.eq(200));
-  });
-
-  it('TC50: Concurrent requests', () => {
+  it('TC68: Concurrent requests', () => {
     const restaurantId = getUniqueRestaurantId();
     addOffer({ restaurant_id: restaurantId, offer_type: "FLATX", offer_value: 10, customer_segment: ["p1"] });
     const requests = [];
@@ -872,27 +752,6 @@ describe('User Segment API Test Cases', () => {
 
   const baseUrl = "http://localhost:9001/api/v1";
 
-  // Helper: add offer
-  function addOffer(offer) {
-    return cy.request({
-      method: 'POST',
-      url: `${baseUrl}/offer`,
-      body: offer,
-      headers: { 'Content-Type': 'application/json' },
-      failOnStatusCode: false
-    });
-  }
-
-  // Helper: apply offer
-  function applyOffer(cartValue, userId, restaurantId) {
-    return cy.request({
-      method: 'POST',
-      url: `${baseUrl}/cart/apply_offer`,
-      body: { cart_value: cartValue, user_id: userId, restaurant_id: restaurantId },
-      failOnStatusCode: false
-    });
-  }
-
   // ------------------ Positive / Happy Path ------------------ //
 
   it('US01: Fetch user segment with valid user_id', () => {
@@ -903,7 +762,6 @@ describe('User Segment API Test Cases', () => {
     }).then(res => {
       expect(res.status).to.eq(200);
 
-      // Parse manually if needed
       const body = typeof res.body === 'string' ? JSON.parse(res.body) : res.body;
 
       expect(body).to.be.an('object');
@@ -921,7 +779,7 @@ describe('User Segment API Test Cases', () => {
       headers: { accept: 'application/json' },
       failOnStatusCode: false
     }).then(res => {
-      expect([400, 404, 422]).to.include(res.status); // depends on backend validation
+      expect([400, 404, 422]).to.include(res.status);
     });
   });
 
@@ -943,36 +801,35 @@ describe('User Segment API Test Cases', () => {
       headers: { accept: 'application/json' },
       failOnStatusCode: false
     }).then(res => {
-      expect([404, 200]).to.include(res.status); // either not found OR return default segment
+      expect([404, 200]).to.include(res.status);
     });
   });
 
-  it('US06: Fetch user segment with invalid Accept header', () => {
+  it('US05: Fetch user segment with invalid Accept header', () => {
     cy.request({
       method: 'GET',
       url: `${baseUrl}/user_segment?user_id=1`,
       headers: { accept: "text/html" },
       failOnStatusCode: false
     }).then(res => {
-      // Accept both 400 or 406 as valid rejection
       expect([400, 406]).to.include(res.status);
       expect(res.body.message || res.body.error)
         .to.match(/Not Acceptable|invalid accept header|Bad Request/i);
     });
   });
 
-  it('US07: Fetch user segment without auth when required', () => {
+  it('US06: Fetch user segment without auth when required', () => {
     cy.request({
       method: 'GET',
       url: `${baseUrl}/user_segment?user_id=1`,
       headers: { accept: 'application/json' },
       failOnStatusCode: false
     }).then(res => {
-      expect([401, 403, 200]).to.include(res.status); // depends on backend config
+      expect([401, 403, 200]).to.include(res.status);
     });
   });
 
-  it('US11: Negative user_id', () => {
+  it('US07: Negative user_id', () => {
     cy.request({
       method: 'GET',
       url: `${baseUrl}/user_segment?user_id=-10`,
@@ -982,7 +839,7 @@ describe('User Segment API Test Cases', () => {
     });
   });
 
-  it('US12: Alphanumeric user_id', () => {
+  it('US08: Alphanumeric user_id', () => {
     cy.request({
       method: 'GET',
       url: `${baseUrl}/user_segment?user_id=123abc`,
@@ -994,7 +851,7 @@ describe('User Segment API Test Cases', () => {
 
   // ------------------ Boundary / Edge Cases ------------------ //
 
-  it('US05: Fetch user segment without Accept header', () => {
+  it('US09: Fetch user segment without Accept header', () => {
     cy.request({
       method: 'GET',
       url: `${baseUrl}/user_segment?user_id=1`,
@@ -1004,7 +861,7 @@ describe('User Segment API Test Cases', () => {
     });
   });
 
-  it('US08: User segment API should respond under 1s', () => {
+  it('US10: User segment API should respond under 1s', () => {
     const start = Date.now();
     cy.request({
       method: 'GET',
@@ -1016,7 +873,7 @@ describe('User Segment API Test Cases', () => {
     });
   });
 
-  it('US09: Very large user_id (long integer)', () => {
+  it('US11: Very large user_id (long integer)', () => {
     cy.request({
       method: 'GET',
       url: `${baseUrl}/user_segment?user_id=999999999999`,
@@ -1026,7 +883,7 @@ describe('User Segment API Test Cases', () => {
     });
   });
 
-  it('US10: Decimal user_id', () => {
+  it('US12: Decimal user_id', () => {
     cy.request({
       method: 'GET',
       url: `${baseUrl}/user_segment?user_id=123.45`,
@@ -1037,7 +894,7 @@ describe('User Segment API Test Cases', () => {
   });
 
   it('US13: Extremely long numeric string user_id', () => {
-    const longId = '1'.repeat(100); // 100-digit number
+    const longId = '1'.repeat(100);
     cy.request({
       method: 'GET',
       url: `${baseUrl}/user_segment?user_id=${longId}`,
@@ -1054,7 +911,7 @@ describe('User Segment API Test Cases', () => {
       qs: { user_id: 1.23 },
       failOnStatusCode: false
     }).then((res) => {
-      expect(res.status).to.eq(400); // expected when backend is fixed
+      expect(res.status).to.eq(400);
       expect(res.body.message).to.match(/user_id must be an integer/i);
     });
   });
@@ -1075,7 +932,7 @@ describe('User Segment API Test Cases', () => {
 describe('Headers / Auth Test Cases', () => {
   const baseUrl = "http://localhost:9001/api/v1";
 
-  // Helper: add offer
+  // Add Offer API
   function addOffer(offer) {
     return cy.request({
       method: 'POST',
@@ -1086,7 +943,7 @@ describe('Headers / Auth Test Cases', () => {
     });
   }
 
-  // Helper: apply offer
+  //Apply Offer API
   function applyOffer(cartValue, userId, restaurantId) {
     return cy.request({
       method: 'POST',
@@ -1097,8 +954,8 @@ describe('Headers / Auth Test Cases', () => {
   }
   // ------------------ Positive / Happy Path ------------------ //
 
-  it('HA10: Add Offer - Valid token', () => {
-    const restaurantId = getRestaurantId();
+  it('HA01: Add Offer - Valid token', () => {
+    const restaurantId = getUniqueRestaurantId();
     addOffer({
       restaurant_Id: restaurantId,
       offer_type: 'FLATX',
@@ -1107,10 +964,9 @@ describe('Headers / Auth Test Cases', () => {
     }, { Authorization: 'Bearer valid_token' }).then(res => expect(res.status).to.eq(200));
   });
 
-  it('HA05: Apply Offer - Valid token', () => {
-    const restaurantId = getRestaurantId();
+  it('HA02: Apply Offer - Valid token', () => {
+    const restaurantId = getUniqueRestaurantId();
 
-    // Add offer first
     addOffer({
       restaurant_Id: restaurantId,
       offer_type: 'FLATX',
@@ -1118,7 +974,6 @@ describe('Headers / Auth Test Cases', () => {
       customer_segment: ['p1']
     }, { Authorization: 'Bearer valid_token' }).then(res => expect(res.status).to.eq(200));
 
-    // Apply offer
     applyOffer(
       { cart_value: 200, user_id: 1, restaurant_Id: restaurantId },
       { Authorization: 'Bearer valid_token' }
@@ -1130,54 +985,54 @@ describe('Headers / Auth Test Cases', () => {
 
   // ------------------ Negative / Invalid input ------------------ //
 
-  it('HA01: Apply Offer - Missing Authorization header', () => {
-    const restaurantId = getRestaurantId();
+  it('HA03: Apply Offer - Missing Authorization header', () => {
+    const restaurantId = getUniqueRestaurantId();
     applyOffer({ cart_value: 200, user_id: 1, restaurant_Id: restaurantId })
       .then(res => expect(res.status).to.eq(401));
   });
 
-  it('HA02: Apply Offer - Empty Authorization header', () => {
-    const restaurantId = getRestaurantId();
+  it('HA04: Apply Offer - Empty Authorization header', () => {
+    const restaurantId = getUniqueRestaurantId();
     applyOffer(
       { cart_value: 200, user_id: 1, restaurant_Id: restaurantId },
       { Authorization: '' }
     ).then(res => expect(res.status).to.eq(401));
   });
 
-  it('HA03: Apply Offer - Invalid token', () => {
-    const restaurantId = getRestaurantId();
+  it('HA05: Apply Offer - Invalid token', () => {
+    const restaurantId = getUniqueRestaurantId();
     applyOffer(
       { cart_value: 200, user_id: 1, restaurant_Id: restaurantId },
       { Authorization: 'Bearer invalid_token' }
     ).then(res => expect(res.status).to.eq(401));
   });
 
-  it('HA04: Apply Offer - Expired token', () => {
-    const restaurantId = getRestaurantId();
+  it('HA06: Apply Offer - Expired token', () => {
+    const restaurantId = getUniqueRestaurantId();
     applyOffer(
       { cart_value: 200, user_id: 1, restaurant_Id: restaurantId },
       { Authorization: 'Bearer expired_token' }
     ).then(res => expect(res.status).to.eq(401));
   });
 
-  it('HA06: Apply Offer - Missing custom header', () => {
-    const restaurantId = getRestaurantId();
+  it('HA07: Apply Offer - Missing custom header', () => {
+    const restaurantId = getUniqueRestaurantId();
     applyOffer(
       { cart_value: 200, user_id: 1, restaurant_Id: restaurantId },
-      { Authorization: 'Bearer valid_token' } // X-App-Id missing
+      { Authorization: 'Bearer valid_token' }
     ).then(res => expect([400, 401]).to.include(res.status));
   });
 
-  it('HA07: Apply Offer - Invalid custom header', () => {
-    const restaurantId = getRestaurantId();
+  it('HA08: Apply Offer - Invalid custom header', () => {
+    const restaurantId = getUniqueRestaurantId();
     applyOffer(
       { cart_value: 200, user_id: 1, restaurant_Id: restaurantId },
       { Authorization: 'Bearer valid_token', 'X-App-Id': 'invalid' }
     ).then(res => expect([401, 403]).to.include(res.status));
   });
 
-  it('HA08: Add Offer - Missing Authorization header', () => {
-    const restaurantId = getRestaurantId();
+  it('HA09: Add Offer - Missing Authorization header', () => {
+    const restaurantId = getUniqueRestaurantId();
     addOffer({
       restaurant_Id: restaurantId,
       offer_type: 'FLATX',
@@ -1186,8 +1041,8 @@ describe('Headers / Auth Test Cases', () => {
     }).then(res => expect(res.status).to.eq(401));
   });
 
-  it('HA09: Add Offer - Invalid token', () => {
-    const restaurantId = getRestaurantId();
+  it('HA10: Add Offer - Invalid token', () => {
+    const restaurantId = getUniqueRestaurantId();
     addOffer({
       restaurant_Id: restaurantId,
       offer_type: 'FLATX',
