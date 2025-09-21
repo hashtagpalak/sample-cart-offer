@@ -1,0 +1,23 @@
+{
+  "name": "sample-cart-offer",
+  "version": "1.0.0",
+  "description": "JDK 11\r Docker",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucid-anuj/sample-cart-offer.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/lucid-anuj/sample-cart-offer/issues"
+  },
+  "homepage": "https://github.com/lucid-anuj/sample-cart-offer#readme",
+  "devDependencies": {
+    "cypress": "^15.2.0"
+  }
+}
